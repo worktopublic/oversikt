@@ -24,7 +24,10 @@ export interface MonthPlan {
 export interface CreditCard {
   id: string
   name: string
+  /** Saldo utilizado (deuda actual). */
   balance: number
+  /** Línea de crédito autorizada. */
+  creditLine: number
   monthlyPayment: number
   color: string
 }

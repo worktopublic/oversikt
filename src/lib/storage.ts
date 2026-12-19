@@ -7,6 +7,7 @@ import { currentMonthKey } from './month'
 function normalizeCard(card: CreditCard): CreditCard {
   return {
     ...card,
+    creditLine: Number.isFinite(card.creditLine) ? card.creditLine : 0,
     color: card.color ?? DEFAULT_CARD_COLOR,
   }
 }

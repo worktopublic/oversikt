@@ -26,6 +26,7 @@ const emptyCard = (): CreditCard => ({
   id: crypto.randomUUID(),
   name: '',
   balance: 0,
+  creditLine: 0,
   monthlyPayment: 0,
   color: DEFAULT_CARD_COLOR,
 })
@@ -88,7 +89,17 @@ export function TarjetasView({
             <div>
               <strong>{c.name}</strong>
               <p className="hint">
-                Debe: {money(c.balance)} · Abono: {money(c.monthlyPayment)}/mes
+                {c.creditLine > 0 && (
+                  <>
+                    Línea: {money(c.creditLine)} ·{' '}
+                  </>
+                )}
+                Utilizado: {money(c.balance)}
+                {c.creditLine > 0 && (
+                  <> · Disponible: {money(Math.max(0, c.creditLine - c.balance))}</>
+                )}
+                {' · '}
+                Abono: {money(c.monthlyPayment)}/mes
               </p>
             </div>
             <div className="card-actions">
@@ -96,7 +107,11 @@ export function TarjetasView({
                 type="button"
                 className="btn ghost"
                 onClick={() =>
-                  setDraft({ ...c, color: c.color ?? DEFAULT_CARD_COLOR })
+                  setDraft({
+                    ...c,
+                    creditLine: c.creditLine ?? 0,
+                    color: c.color ?? DEFAULT_CARD_COLOR,
+                  })
                 }
               >
                 Editar
@@ -135,7 +150,14 @@ export function TarjetasView({
               />
             </label>
             <label>
-              Saldo actual
+              Línea de crédito
+              <MoneyInput
+                value={draft.creditLine}
+                onChange={(n) => setDraft({ ...draft, creditLine: n })}
+              />
+            </label>
+            <label>
+              Saldo utilizado
               <MoneyInput
                 value={draft.balance}
                 onChange={(n) => setDraft({ ...draft, balance: n })}
