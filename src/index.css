@@ -17,6 +17,9 @@
   --danger-bg: #fde8e8;
   --warn: #6b4f1a;
   --warn-bg: #faf3e0;
+  --warn-border: #e8d4a8;
+  --danger-border: #f0c4c4;
+  --code-bg: #f5f5f6;
   --good: #2d5a45;
   --bad: var(--danger);
   --radius: 12px;
@@ -34,9 +37,14 @@
   --border: #3a3a42;
   --accent-soft: #2a2a30;
   --chip-bg: #2e2e36;
-  --danger-bg: #3a1f1f;
-  --warn-bg: #352c1a;
-  --good: #6ecf9a;
+  --danger: #fca5a5;
+  --danger-bg: #3d2424;
+  --danger-border: #7a4545;
+  --warn: #f5e6b8;
+  --warn-bg: #2c2a22;
+  --warn-border: #5c5644;
+  --code-bg: #2a2a32;
+  --good: #86efac;
 }
 
 * {
@@ -362,6 +370,11 @@ select:focus-visible {
   color: var(--muted);
 }
 
+.hint strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .block {
   margin-top: 24px;
 }
@@ -434,13 +447,13 @@ select:focus-visible {
 
 .alert.warn {
   background: var(--warn-bg);
-  border-color: #e8d4a8;
+  border-color: var(--warn-border);
   color: var(--warn);
 }
 
 .alert.danger {
   background: var(--danger-bg);
-  border-color: #f0c4c4;
+  border-color: var(--danger-border);
   color: var(--danger);
 }
 
@@ -464,6 +477,12 @@ select {
   background: var(--surface);
   color: var(--text);
   accent-color: var(--tab-accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 /* Firefox: opción seleccionada en lista desplegable */
@@ -929,7 +948,7 @@ select option:checked {
 }
 
 .year-bar.spent {
-  background: #e5e5e5;
+  background: var(--chip-bg);
 }
 
 .legend-income::before {
@@ -948,7 +967,7 @@ select option:checked {
   display: inline-block;
   width: 10px;
   height: 6px;
-  background: #e5e5e5;
+  background: var(--chip-bg);
   border-radius: 2px;
   margin-right: 4px;
   vertical-align: middle;
@@ -962,7 +981,8 @@ select option:checked {
 .sync-code {
   display: block;
   padding: 12px;
-  background: #fafafa;
+  background: var(--code-bg);
+  color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
   font-size: 0.78rem;
@@ -1124,7 +1144,7 @@ select option:checked {
   }
 
   body {
-    background: linear-gradient(180deg, #fafafa 0%, var(--bg) 100%);
+    background: linear-gradient(180deg, var(--code-bg) 0%, var(--bg) 100%);
   }
 }
 
