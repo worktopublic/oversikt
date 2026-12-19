@@ -12,6 +12,7 @@
   --accent: var(--tab-accent);
   --accent-on: #1a1a1a;
   --accent-soft: #f5f5f5;
+  --chip-bg: #eef0f2;
   --danger: #b42318;
   --danger-bg: #fde8e8;
   --warn: #6b4f1a;
@@ -20,6 +21,22 @@
   --bad: var(--danger);
   --radius: 12px;
   --font: 'Aptos Narrow', 'Aptos', 'Segoe UI', system-ui, sans-serif;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141416;
+  --surface: #1f1f23;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.45);
+  --text: #f0f0f2;
+  --muted: #9a9aa3;
+  --border: #3a3a42;
+  --accent-soft: #2a2a30;
+  --chip-bg: #2e2e36;
+  --danger-bg: #3a1f1f;
+  --warn-bg: #352c1a;
+  --good: #6ecf9a;
 }
 
 * {
@@ -58,9 +75,15 @@ body {
 .header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
   padding: 4px 2px 0;
+}
+
+.theme-toggle {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 .month-nav {
@@ -184,14 +207,14 @@ body {
   letter-spacing: 0.02em;
   border: none;
   border-radius: 999px;
-  background: #eef0f2;
+  background: var(--chip-bg);
   color: var(--text);
   cursor: pointer;
   padding: 0 4px;
 }
 
 .month-picker-month-cell:hover {
-  background: color-mix(in srgb, var(--tab-accent) 45%, #eef0f2);
+  background: color-mix(in srgb, var(--tab-accent) 45%, var(--chip-bg));
 }
 
 .month-picker-month-cell.selected {
@@ -214,12 +237,12 @@ body {
   padding: 10px 6px;
   border: none;
   border-radius: 10px;
-  background: #eef0f2;
+  background: var(--chip-bg);
   cursor: pointer;
 }
 
 .month-picker-year-cell:hover {
-  background: color-mix(in srgb, var(--tab-accent) 45%, #eef0f2);
+  background: color-mix(in srgb, var(--tab-accent) 45%, var(--chip-bg));
 }
 
 .month-picker-year-cell.selected {
@@ -438,7 +461,7 @@ select {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   accent-color: var(--tab-accent);
 }
@@ -460,7 +483,7 @@ select option:checked {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
   display: flex;
   align-items: center;
@@ -499,7 +522,7 @@ select option:checked {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: var(--shadow-md);

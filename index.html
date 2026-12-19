@@ -8,6 +8,15 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      try {
+        var t = localStorage.getItem('oversikt-theme')
+        var dark =
+          t === 'dark' ||
+          (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.dataset.theme = 'dark'
+      } catch (e) {}
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <title>Oversikt</title>
     <meta

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { MonthPicker } from './components/MonthPicker'
 import { useFinanceStore } from './hooks/useFinanceStore'
+import { useTheme } from './hooks/useTheme'
 import { TAB_ACCENTS } from './lib/tabAccents'
 import { TABS, type TabId } from './lib/tabs'
 import { AnualView } from './views/AnualView'
@@ -13,6 +14,7 @@ import { TarjetasView } from './views/TarjetasView'
 function App() {
   const [tab, setTab] = useState<TabId>('rapido')
   const store = useFinanceStore()
+  const { theme, toggleTheme } = useTheme()
   const currentSurplus = store.projection[0]?.surplus ?? 0
 
   const accent = TAB_ACCENTS[tab]
@@ -38,6 +40,15 @@ function App() {
       data-active-tab={tab}
     >
       <header className="header">
+        <button
+          type="button"
+          className="btn icon theme-toggle"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
+          title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+        >
+          <span aria-hidden>{theme === 'dark' ? '☀' : '☽'}</span>
+        </button>
         <div className="month-nav">
           <button
             type="button"
