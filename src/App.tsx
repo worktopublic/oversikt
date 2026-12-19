@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { AccentSelect } from './components/AccentSelect'
 import { useFinanceStore } from './hooks/useFinanceStore'
-import { APP_NAME, APP_TAGLINE } from './lib/appConfig'
-import { monthLabel } from './lib/month'
+import { monthIndex, monthPickerOptions } from './lib/month'
+import type { MonthKey } from './types/finance'
 import { TAB_ACCENTS } from './lib/tabAccents'
 import { TABS, type TabId } from './lib/tabs'
 import { AnualView } from './views/AnualView'
@@ -18,6 +19,23 @@ function App() {
 
   const accent = TAB_ACCENTS[tab]
 
+  const monthOptions = useMemo(() => {
+    const fromData = Object.keys(store.state.months)
+    let earliest = store.state.activeMonth
+    let latest = store.state.activeMonth
+    for (const k of fromData) {
+      const key = k as MonthKey
+      if (key < earliest) earliest = key
+      if (key > latest) latest = key
+    }
+    const back = Math.max(24, monthIndex(earliest, store.state.activeMonth))
+    const fwd = Math.max(
+      36,
+      monthIndex(store.state.activeMonth, latest) + 12,
+    )
+    return monthPickerOptions(store.state.activeMonth, back, fwd)
+  }, [store.state.activeMonth, store.state.months])
+
   return (
     <div
       className="app"
@@ -25,10 +43,6 @@ function App() {
       data-active-tab={tab}
     >
       <header className="header">
-        <div className="brand">
-          <span className="logo">{APP_NAME}</span>
-          <span className="tagline">{APP_TAGLINE}</span>
-        </div>
         <div className="month-nav">
           <button
             type="button"
@@ -38,7 +52,12 @@ function App() {
           >
             ←
           </button>
-          <span className="month-pill">{monthLabel(store.state.activeMonth)}</span>
+          <AccentSelect
+            value={store.state.activeMonth}
+            onChange={(v) => store.setActiveMonth(v as MonthKey)}
+            options={monthOptions}
+            aria-label="Mes en curso"
+          />
           <button
             type="button"
             className="btn icon"

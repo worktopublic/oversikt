@@ -24,3 +24,19 @@ export function monthIndex(a: MonthKey, b: MonthKey): number {
   const [yb, mb] = b.split('-').map(Number)
   return (yb - ya) * 12 + (mb - ma)
 }
+
+/** Meses hacia atrás y adelante para el selector del encabezado. */
+export function monthPickerOptions(
+  center: MonthKey,
+  monthsBack = 24,
+  monthsForward = 36,
+): { value: string; label: string }[] {
+  const end = addMonths(center, monthsForward)
+  const options: { value: string; label: string }[] = []
+  let cur = addMonths(center, -monthsBack)
+  while (monthIndex(cur, end) <= 0) {
+    options.push({ value: cur, label: monthLabel(cur) })
+    cur = addMonths(cur, 1)
+  }
+  return options
+}

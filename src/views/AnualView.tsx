@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AccentSelect } from '../components/AccentSelect'
 import { YearCompareChart } from '../components/YearCompareChart'
 import { money } from '../lib/format'
 import { availableYears, buildYearReport } from '../lib/yearReport'
@@ -25,16 +26,11 @@ export function AnualView({ state }: Props) {
 
       <label>
         Año
-        <select
-          value={year}
-          onChange={(e) => setYear(Number(e.target.value))}
-        >
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
+        <AccentSelect
+          value={String(year)}
+          onChange={(v) => setYear(Number(v))}
+          options={years.map((y) => ({ value: String(y), label: String(y) }))}
+        />
       </label>
 
       <section className="block">

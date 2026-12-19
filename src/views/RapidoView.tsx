@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { money } from '../lib/format'
+import { AccentSelect } from '../components/AccentSelect'
 import { MoneyInput } from '../components/MoneyInput'
 import type { MonthPlan } from '../types/finance'
 
@@ -41,16 +42,14 @@ export function RapidoView({ plan, onAddExpense, onIncome, onSavings }: Props) {
         </label>
         <label>
           Categoría
-          <select
+          <AccentSelect
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-          >
-            {plan.categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            options={plan.categories.map((c) => ({
+              value: c.id,
+              label: c.name,
+            }))}
+          />
         </label>
         <label>
           Nota (opcional)

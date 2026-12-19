@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AccentSelect } from '../components/AccentSelect'
 import { MoneyInput } from '../components/MoneyInput'
 import { money } from '../lib/format'
 import { monthLabel } from '../lib/month'
@@ -195,16 +196,14 @@ export function TarjetasView({
             <div className="inline-fields">
               <label>
                 Tarjeta
-                <select
+                <AccentSelect
                   value={simCardId}
-                  onChange={(e) => setSimCardId(e.target.value)}
-                >
-                  {state.cards.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      ● {c.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSimCardId}
+                  options={state.cards.map((c) => ({
+                    value: c.id,
+                    label: `● ${c.name}`,
+                  }))}
+                />
               </label>
               <label>
                 Total compra
