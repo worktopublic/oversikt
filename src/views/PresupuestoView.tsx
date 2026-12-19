@@ -85,22 +85,19 @@ export function PresupuestoView({
 
       <section className="block income-section">
         <h3>Ingresos del mes</h3>
-        <p className="hint">
-          Nómina por quincena (la fecha puede cambiar) e ingresos que no van en
-          nómina.
+        <p className="hint income-hint">
+          Quincenas y otros ingresos (fechas opcionales).
         </p>
 
-        <div className="quincena-block">
-          <p className="quincena-title">1.ª quincena</p>
-          <div className="quincena-fields">
-            <label>
-              Monto
-              <MoneyInput
-                value={income.quincena1.amount}
-                onChange={(amount) => patchQuincena('quincena1', { amount })}
-              />
-            </label>
-            <label>
+        <div className="quincena-grid">
+          <div className="quincena-col">
+            <p className="quincena-title">1.ª quincena</p>
+            <MoneyInput
+              className="compact quincena-amount"
+              value={income.quincena1.amount}
+              onChange={(amount) => patchQuincena('quincena1', { amount })}
+            />
+            <label className="quincena-date">
               Fecha (opcional)
               <input
                 type="date"
@@ -111,19 +108,14 @@ export function PresupuestoView({
               />
             </label>
           </div>
-        </div>
-
-        <div className="quincena-block">
-          <p className="quincena-title">2.ª quincena</p>
-          <div className="quincena-fields">
-            <label>
-              Monto
-              <MoneyInput
-                value={income.quincena2.amount}
-                onChange={(amount) => patchQuincena('quincena2', { amount })}
-              />
-            </label>
-            <label>
+          <div className="quincena-col">
+            <p className="quincena-title">2.ª quincena</p>
+            <MoneyInput
+              className="compact quincena-amount"
+              value={income.quincena2.amount}
+              onChange={(amount) => patchQuincena('quincena2', { amount })}
+            />
+            <label className="quincena-date">
               Fecha (opcional)
               <input
                 type="date"
@@ -136,105 +128,115 @@ export function PresupuestoView({
           </div>
         </div>
 
-        <h4 className="income-subtitle">Ingresos ocasionales</h4>
-        {income.extras.length === 0 ? (
-          <p className="hint">Bonos, freelance, ventas, etc.</p>
-        ) : (
-          <ul className="extra-income-list">
-            {income.extras.map((ex) => (
-              <li key={ex.id} className="extra-income-row">
-                <input
-                  type="text"
-                  className="name-input"
-                  value={ex.label}
-                  placeholder="Concepto"
-                  aria-label="Concepto del ingreso"
-                  onChange={(e) =>
-                    setBreakdown({
-                      ...income,
-                      extras: income.extras.map((row) =>
-                        row.id === ex.id
-                          ? { ...row, label: e.target.value }
-                          : row,
-                      ),
-                    })
-                  }
-                />
-                <MoneyInput
-                  className="compact"
-                  value={ex.amount}
-                  onChange={(amount) =>
-                    setBreakdown({
-                      ...income,
-                      extras: income.extras.map((row) =>
-                        row.id === ex.id ? { ...row, amount } : row,
-                      ),
-                    })
-                  }
-                />
-                <input
-                  type="date"
-                  className="extra-date"
-                  value={ex.date}
-                  aria-label="Fecha del ingreso"
-                  onChange={(e) =>
-                    setBreakdown({
-                      ...income,
-                      extras: income.extras.map((row) =>
-                        row.id === ex.id ? { ...row, date: e.target.value } : row,
-                      ),
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  className="btn ghost danger icon-only"
-                  aria-label="Quitar ingreso"
-                  onClick={() =>
-                    setBreakdown({
-                      ...income,
-                      extras: income.extras.filter((row) => row.id !== ex.id),
-                    })
-                  }
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          type="button"
-          className="btn"
-          onClick={() =>
-            setBreakdown({
-              ...income,
-              extras: [
-                ...income.extras,
-                {
-                  id: crypto.randomUUID(),
-                  label: '',
-                  amount: 0,
-                  date: '',
-                },
-              ],
-            })
-          }
-        >
-          + Ingreso ocasional
-        </button>
+        <div className="income-summary-row">
+          <p className="income-total">
+            Total: <strong>{money(incomeTotal)}</strong>
+          </p>
+          <label className="savings-field">
+            Quiero ahorrar
+            <MoneyInput
+              className="compact"
+              value={plan.savingsTarget}
+              onChange={(savingsTarget) => onUpdatePlan({ savingsTarget })}
+            />
+          </label>
+        </div>
 
-        <p className="income-total">
-          Total ingresos del mes: <strong>{money(incomeTotal)}</strong>
-        </p>
-
-        <label className="savings-field">
-          Quiero ahorrar
-          <MoneyInput
-            value={plan.savingsTarget}
-            onChange={(savingsTarget) => onUpdatePlan({ savingsTarget })}
-          />
-        </label>
+        <details className="income-extras">
+          <summary>Ingresos ocasionales</summary>
+          <div className="income-extras-body">
+            {income.extras.length === 0 ? (
+              <p className="hint">Bonos, freelance, ventas…</p>
+            ) : (
+              <ul className="extra-income-list">
+                {income.extras.map((ex) => (
+                  <li key={ex.id} className="extra-income-row">
+                    <input
+                      type="text"
+                      className="name-input"
+                      value={ex.label}
+                      placeholder="Concepto"
+                      aria-label="Concepto del ingreso"
+                      onChange={(e) =>
+                        setBreakdown({
+                          ...income,
+                          extras: income.extras.map((row) =>
+                            row.id === ex.id
+                              ? { ...row, label: e.target.value }
+                              : row,
+                          ),
+                        })
+                      }
+                    />
+                    <MoneyInput
+                      className="compact"
+                      value={ex.amount}
+                      onChange={(amount) =>
+                        setBreakdown({
+                          ...income,
+                          extras: income.extras.map((row) =>
+                            row.id === ex.id ? { ...row, amount } : row,
+                          ),
+                        })
+                      }
+                    />
+                    <input
+                      type="date"
+                      className="extra-date"
+                      value={ex.date}
+                      aria-label="Fecha del ingreso"
+                      onChange={(e) =>
+                        setBreakdown({
+                          ...income,
+                          extras: income.extras.map((row) =>
+                            row.id === ex.id
+                              ? { ...row, date: e.target.value }
+                              : row,
+                          ),
+                        })
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="btn ghost danger icon-only"
+                      aria-label="Quitar ingreso"
+                      onClick={() =>
+                        setBreakdown({
+                          ...income,
+                          extras: income.extras.filter(
+                            (row) => row.id !== ex.id,
+                          ),
+                        })
+                      }
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button
+              type="button"
+              className="btn ghost income-extras-add"
+              onClick={() =>
+                setBreakdown({
+                  ...income,
+                  extras: [
+                    ...income.extras,
+                    {
+                      id: crypto.randomUUID(),
+                      label: '',
+                      amount: 0,
+                      date: '',
+                    },
+                  ],
+                })
+              }
+            >
+              + Ingreso ocasional
+            </button>
+          </div>
+        </details>
       </section>
 
       <h3 className="categories-heading">Categorías</h3>
