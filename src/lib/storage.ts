@@ -2,6 +2,7 @@ import type { CreditCard, FinanceState, MonthPlan } from '../types/finance'
 import { LEGACY_STORAGE_KEYS, STORAGE_KEY } from './appConfig'
 import { DEFAULT_CARD_COLOR } from './cardColors'
 import { createEmptyMonth } from './defaults'
+import { syncPlanIncome } from './income'
 import { currentMonthKey } from './month'
 
 function normalizeCard(card: CreditCard): CreditCard {
@@ -13,8 +14,10 @@ function normalizeCard(card: CreditCard): CreditCard {
 }
 
 function normalizePlan(plan: MonthPlan): MonthPlan {
-  if (plan.categories?.length) return plan
-  return createEmptyMonth()
+  const withCategories = plan.categories?.length
+    ? plan
+    : { ...plan, categories: createEmptyMonth().categories }
+  return syncPlanIncome(withCategories)
 }
 
 export function migrateFinanceState(raw: FinanceState): FinanceState {

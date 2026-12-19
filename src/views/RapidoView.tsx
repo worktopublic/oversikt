@@ -12,11 +12,9 @@ type Props = {
     date: string
     note?: string
   }) => void
-  onIncome: (income: number) => void
-  onSavings: (target: number) => void
 }
 
-export function RapidoView({ plan, onAddExpense, onIncome, onSavings }: Props) {
+export function RapidoView({ plan, onAddExpense }: Props) {
   const today = new Date().toISOString().slice(0, 10)
   const [amount, setAmount] = useState(0)
   const [categoryId, setCategoryId] = useState(plan.categories[0]?.id ?? '')
@@ -64,21 +62,6 @@ export function RapidoView({ plan, onAddExpense, onIncome, onSavings }: Props) {
           Registrar gasto
         </button>
       </form>
-
-      <section className="block inline-fields">
-        <label>
-          Ingreso del mes
-          <MoneyInput
-            value={plan.income}
-            onChange={onIncome}
-            placeholder={plan.income ? undefined : 'Tu sueldo / ingreso'}
-          />
-        </label>
-        <label>
-          Quiero ahorrar
-          <MoneyInput value={plan.savingsTarget} onChange={onSavings} />
-        </label>
-      </section>
 
       <section className="block">
         <h3>Últimos gastos</h3>

@@ -14,8 +14,29 @@ export interface Expense {
   note?: string
 }
 
+export interface QuincenaSlot {
+  amount: number
+  /** Fecha esperada de pago (YYYY-MM-DD), vacío si aún no la defines. */
+  payDate: string
+}
+
+export interface OccasionalIncome {
+  id: string
+  label: string
+  amount: number
+  date: string
+}
+
+export interface MonthIncomeBreakdown {
+  quincena1: QuincenaSlot
+  quincena2: QuincenaSlot
+  extras: OccasionalIncome[]
+}
+
 export interface MonthPlan {
+  /** Total del mes (suma de quincenas + extras). */
   income: number
+  incomeBreakdown: MonthIncomeBreakdown
   savingsTarget: number
   categories: BudgetCategory[]
   expenses: Expense[]

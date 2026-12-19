@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createEmptyMonth } from '../lib/defaults'
+import { syncPlanIncome } from '../lib/income'
 import { addMonths } from '../lib/month'
 import { buildProjection } from '../lib/projections'
 import { loadState, migrateFinanceState, saveState } from '../lib/storage'
@@ -55,11 +56,12 @@ export function useFinanceStore() {
   const updatePlan = useCallback((patch: Partial<MonthPlan>) => {
     setState((s) => {
       const plan = s.months[s.activeMonth] ?? createEmptyMonth()
+      const next = syncPlanIncome({ ...plan, ...patch })
       return {
         ...s,
         months: {
           ...s.months,
-          [s.activeMonth]: { ...plan, ...patch },
+          [s.activeMonth]: next,
         },
       }
     })
@@ -143,19 +145,21 @@ export function useFinanceStore() {
     setState((s) => {
       const fromKey = s.activeMonth
       const toKey = addMonths(fromKey, 1)
-      const from = s.months[fromKey] ?? createEmptyMonth()
+      const from = syncPlanIncome(s.months[fromKey] ?? createEmptyMonth())
       const existing = s.months[toKey] ?? createEmptyMonth()
       const categories = from.categories.map((c) => ({ ...c }))
+      const nextMonth = syncPlanIncome({
+        ...existing,
+        categories,
+        savingsTarget: from.savingsTarget,
+        incomeBreakdown: structuredClone(from.incomeBreakdown),
+      })
       return ensureMonth(
         {
           ...s,
           months: {
             ...s.months,
-            [toKey]: {
-              ...existing,
-              categories,
-              savingsTarget: from.savingsTarget,
-            },
+            [toKey]: nextMonth,
           },
         },
         toKey,

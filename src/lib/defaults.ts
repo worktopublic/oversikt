@@ -1,5 +1,6 @@
 import type { MonthKey, MonthPlan, BudgetCategory } from '../types/finance'
 import { CATEGORY_NAMES, categoryId } from './categories'
+import { defaultIncomeBreakdown } from './income'
 
 export function defaultCategories(): BudgetCategory[] {
   return CATEGORY_NAMES.map((name) => ({
@@ -10,8 +11,10 @@ export function defaultCategories(): BudgetCategory[] {
 }
 
 export function createEmptyMonth(): MonthPlan {
+  const incomeBreakdown = defaultIncomeBreakdown()
   return {
     income: 0,
+    incomeBreakdown,
     savingsTarget: 0,
     categories: defaultCategories(),
     expenses: [],

@@ -1,12 +1,17 @@
 import { MoneyInput } from '../components/MoneyInput'
 import { money } from '../lib/format'
+import { incomeFromBreakdown } from '../lib/income'
 import { addMonths, monthLabel } from '../lib/month'
-import type { BudgetCategory, MonthPlan } from '../types/finance'
+import type {
+  MonthIncomeBreakdown,
+  MonthPlan,
+  QuincenaSlot,
+} from '../types/finance'
 
 type Props = {
   activeMonth: string
   plan: MonthPlan
-  onChange: (categories: BudgetCategory[]) => void
+  onUpdatePlan: (patch: Partial<MonthPlan>) => void
   onDeleteCategory: (categoryId: string) => void
   onCopyToNextMonth: () => void
 }
@@ -14,26 +19,52 @@ type Props = {
 export function PresupuestoView({
   activeMonth,
   plan,
-  onChange,
+  onUpdatePlan,
   onDeleteCategory,
   onCopyToNextMonth,
 }: Props) {
   const total = plan.categories.reduce((s, c) => s + c.limit, 0)
   const nextLabel = monthLabel(addMonths(activeMonth, 1))
+  const income = plan.incomeBreakdown
+  const incomeTotal = incomeFromBreakdown(income)
+
+  const setBreakdown = (incomeBreakdown: MonthIncomeBreakdown) => {
+    onUpdatePlan({ incomeBreakdown })
+  }
+
+  const patchQuincena = (
+    which: 'quincena1' | 'quincena2',
+    patch: Partial<QuincenaSlot>,
+  ) => {
+    setBreakdown({
+      ...income,
+      [which]: { ...income[which], ...patch },
+    })
+  }
 
   const updateLimit = (id: string, limit: number) => {
-    onChange(plan.categories.map((c) => (c.id === id ? { ...c, limit } : c)))
+    onUpdatePlan({
+      categories: plan.categories.map((c) =>
+        c.id === id ? { ...c, limit } : c,
+      ),
+    })
   }
 
   const updateName = (id: string, name: string) => {
-    onChange(plan.categories.map((c) => (c.id === id ? { ...c, name } : c)))
+    onUpdatePlan({
+      categories: plan.categories.map((c) =>
+        c.id === id ? { ...c, name } : c,
+      ),
+    })
   }
 
   const addCategory = () => {
-    onChange([
-      ...plan.categories,
-      { id: crypto.randomUUID(), name: 'Nueva categoría', limit: 0 },
-    ])
+    onUpdatePlan({
+      categories: [
+        ...plan.categories,
+        { id: crypto.randomUUID(), name: 'Nueva categoría', limit: 0 },
+      ],
+    })
   }
 
   const tryDelete = (id: string, name: string) => {
@@ -49,8 +80,164 @@ export function PresupuestoView({
     <div className="view">
       <h2 className="view-title">Presupuesto</h2>
       <p className="hint">
-        MXN · edita nombre y monto. Total planeado: <strong>{money(total)}</strong>
+        MXN · total en categorías: <strong>{money(total)}</strong>
       </p>
+
+      <section className="block income-section">
+        <h3>Ingresos del mes</h3>
+        <p className="hint">
+          Nómina por quincena (la fecha puede cambiar) e ingresos que no van en
+          nómina.
+        </p>
+
+        <div className="quincena-block">
+          <p className="quincena-title">1.ª quincena</p>
+          <div className="quincena-fields">
+            <label>
+              Monto
+              <MoneyInput
+                value={income.quincena1.amount}
+                onChange={(amount) => patchQuincena('quincena1', { amount })}
+              />
+            </label>
+            <label>
+              Fecha (opcional)
+              <input
+                type="date"
+                value={income.quincena1.payDate}
+                onChange={(e) =>
+                  patchQuincena('quincena1', { payDate: e.target.value })
+                }
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="quincena-block">
+          <p className="quincena-title">2.ª quincena</p>
+          <div className="quincena-fields">
+            <label>
+              Monto
+              <MoneyInput
+                value={income.quincena2.amount}
+                onChange={(amount) => patchQuincena('quincena2', { amount })}
+              />
+            </label>
+            <label>
+              Fecha (opcional)
+              <input
+                type="date"
+                value={income.quincena2.payDate}
+                onChange={(e) =>
+                  patchQuincena('quincena2', { payDate: e.target.value })
+                }
+              />
+            </label>
+          </div>
+        </div>
+
+        <h4 className="income-subtitle">Ingresos ocasionales</h4>
+        {income.extras.length === 0 ? (
+          <p className="hint">Bonos, freelance, ventas, etc.</p>
+        ) : (
+          <ul className="extra-income-list">
+            {income.extras.map((ex) => (
+              <li key={ex.id} className="extra-income-row">
+                <input
+                  type="text"
+                  className="name-input"
+                  value={ex.label}
+                  placeholder="Concepto"
+                  aria-label="Concepto del ingreso"
+                  onChange={(e) =>
+                    setBreakdown({
+                      ...income,
+                      extras: income.extras.map((row) =>
+                        row.id === ex.id
+                          ? { ...row, label: e.target.value }
+                          : row,
+                      ),
+                    })
+                  }
+                />
+                <MoneyInput
+                  className="compact"
+                  value={ex.amount}
+                  onChange={(amount) =>
+                    setBreakdown({
+                      ...income,
+                      extras: income.extras.map((row) =>
+                        row.id === ex.id ? { ...row, amount } : row,
+                      ),
+                    })
+                  }
+                />
+                <input
+                  type="date"
+                  className="extra-date"
+                  value={ex.date}
+                  aria-label="Fecha del ingreso"
+                  onChange={(e) =>
+                    setBreakdown({
+                      ...income,
+                      extras: income.extras.map((row) =>
+                        row.id === ex.id ? { ...row, date: e.target.value } : row,
+                      ),
+                    })
+                  }
+                />
+                <button
+                  type="button"
+                  className="btn ghost danger icon-only"
+                  aria-label="Quitar ingreso"
+                  onClick={() =>
+                    setBreakdown({
+                      ...income,
+                      extras: income.extras.filter((row) => row.id !== ex.id),
+                    })
+                  }
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            setBreakdown({
+              ...income,
+              extras: [
+                ...income.extras,
+                {
+                  id: crypto.randomUUID(),
+                  label: '',
+                  amount: 0,
+                  date: '',
+                },
+              ],
+            })
+          }
+        >
+          + Ingreso ocasional
+        </button>
+
+        <p className="income-total">
+          Total ingresos del mes: <strong>{money(incomeTotal)}</strong>
+        </p>
+
+        <label className="savings-field">
+          Quiero ahorrar
+          <MoneyInput
+            value={plan.savingsTarget}
+            onChange={(savingsTarget) => onUpdatePlan({ savingsTarget })}
+          />
+        </label>
+      </section>
+
+      <h3 className="categories-heading">Categorías</h3>
 
       <ul className="budget-list">
         {plan.categories.map((c) => (
@@ -85,7 +272,7 @@ export function PresupuestoView({
       </button>
 
       <button type="button" className="btn copy-btn" onClick={onCopyToNextMonth}>
-        Copiar categorías (nombre + monto) y ahorro a {nextLabel}
+        Copiar ingresos, ahorro y categorías a {nextLabel}
       </button>
     </div>
   )

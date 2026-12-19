@@ -100,15 +100,13 @@ function App() {
           <RapidoView
             plan={store.activePlan}
             onAddExpense={store.addExpense}
-            onIncome={(income) => store.updatePlan({ income })}
-            onSavings={(savingsTarget) => store.updatePlan({ savingsTarget })}
           />
         )}
         {tab === 'presupuesto' && (
           <PresupuestoView
             activeMonth={store.state.activeMonth}
             plan={store.activePlan}
-            onChange={(categories) => store.updatePlan({ categories })}
+            onUpdatePlan={store.updatePlan}
             onDeleteCategory={store.deleteCategory}
             onCopyToNextMonth={store.copyBudgetToNextMonth}
           />

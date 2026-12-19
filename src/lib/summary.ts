@@ -55,7 +55,7 @@ export function computeMonthSummary(state: FinanceState, plan: MonthPlan) {
   if (plan.income <= 0) {
     alerts.push({
       level: 'warn',
-      message: 'Registra tu ingreso del mes en la pestaña Rápido.',
+      message: 'Registra tus ingresos del mes en la pestaña Presupuesto.',
     })
   }
 
