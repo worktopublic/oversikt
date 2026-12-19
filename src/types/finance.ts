@@ -70,6 +70,8 @@ export interface FinanceState {
   months: Record<MonthKey, MonthPlan>
   cards: CreditCard[]
   msiPlans: MSIPurchase[]
+  /** Nombres visibles en la barra de secciones (id → etiqueta). */
+  tabLabels?: Record<string, string>
 }
 
 export interface MonthProjectionRow {

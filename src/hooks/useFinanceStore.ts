@@ -4,6 +4,11 @@ import { syncPlanIncome } from '../lib/income'
 import { addMonths } from '../lib/month'
 import { buildProjection } from '../lib/projections'
 import { loadState, migrateFinanceState, saveState } from '../lib/storage'
+import {
+  DEFAULT_TAB_LABELS,
+  TAB_LABEL_MAX_LEN,
+  type TabId,
+} from '../lib/tabs'
 import { getOrCreateSyncId } from '../lib/syncId'
 import { cloudSyncEnabled, pushToCloud } from '../lib/supabaseClient'
 import type {
@@ -101,6 +106,27 @@ export function useFinanceStore() {
       }
     })
   }, [])
+
+  const updateExpense = useCallback(
+    (id: string, patch: Omit<Expense, 'id'>) => {
+      setState((s) => {
+        const plan = s.months[s.activeMonth] ?? createEmptyMonth()
+        return {
+          ...s,
+          months: {
+            ...s.months,
+            [s.activeMonth]: {
+              ...plan,
+              expenses: plan.expenses.map((e) =>
+                e.id === id ? { ...e, ...patch } : e,
+              ),
+            },
+          },
+        }
+      })
+    },
+    [],
+  )
 
   const upsertCard = useCallback((card: CreditCard) => {
     setState((s) => {
@@ -206,6 +232,26 @@ export function useFinanceStore() {
     setState(migrateFinanceState(next))
   }, [])
 
+  const setTabLabel = useCallback((id: TabId, label: string) => {
+    const trimmed = label.trim().slice(0, TAB_LABEL_MAX_LEN)
+    const defaultLabel = DEFAULT_TAB_LABELS[id]
+    setState((s) => {
+      const next = { ...(s.tabLabels ?? {}) }
+      if (!trimmed || trimmed === defaultLabel) {
+        delete next[id]
+      } else {
+        next[id] = trimmed
+      }
+      const tabLabels =
+        Object.keys(next).length > 0 ? next : undefined
+      return { ...s, tabLabels }
+    })
+  }, [])
+
+  const resetTabLabels = useCallback(() => {
+    setState((s) => ({ ...s, tabLabels: undefined }))
+  }, [])
+
   return {
     state,
     activePlan,
@@ -214,6 +260,7 @@ export function useFinanceStore() {
     shiftMonth,
     updatePlan,
     addExpense,
+    updateExpense,
     removeExpense,
     upsertCard,
     removeCard,
@@ -223,5 +270,7 @@ export function useFinanceStore() {
     copySavingsToNextMonth,
     deleteCategory,
     replaceState,
+    setTabLabel,
+    resetTabLabels,
   }
 }

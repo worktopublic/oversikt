@@ -1,9 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type KeyboardEvent } from 'react'
 import { MonthPicker } from './components/MonthPicker'
 import { useFinanceStore } from './hooks/useFinanceStore'
 import { useTheme } from './hooks/useTheme'
 import { TAB_ACCENTS } from './lib/tabAccents'
-import { TABS, type TabId } from './lib/tabs'
+import {
+  DEFAULT_TAB_LABELS,
+  getTabLabel,
+  TAB_LABEL_MAX_LEN,
+  TABS,
+  type TabId,
+} from './lib/tabs'
 import { AnualView } from './views/AnualView'
 import { DatosView } from './views/DatosView'
 import { AhorroView } from './views/AhorroView'
@@ -14,6 +20,8 @@ import { TarjetasView } from './views/TarjetasView'
 
 function App() {
   const [tab, setTab] = useState<TabId>('rapido')
+  const [editingTabId, setEditingTabId] = useState<TabId | null>(null)
+  const [editingTabDraft, setEditingTabDraft] = useState('')
   const store = useFinanceStore()
   const { theme, toggleTheme } = useTheme()
   const currentSurplus = store.projection[0]?.surplus ?? 0
@@ -33,6 +41,33 @@ function App() {
     }
     return { yearMin: minY - 8, yearMax: maxY + 12 }
   }, [store.state.activeMonth, store.state.months])
+
+  const beginTabEdit = (id: TabId) => {
+    setEditingTabId(id)
+    setEditingTabDraft(getTabLabel(id, store.state.tabLabels))
+  }
+
+  const commitTabEdit = () => {
+    if (editingTabId) {
+      store.setTabLabel(editingTabId, editingTabDraft)
+    }
+    setEditingTabId(null)
+  }
+
+  const cancelTabEdit = () => {
+    setEditingTabId(null)
+  }
+
+  const onTabLabelKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      commitTabEdit()
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      cancelTabEdit()
+    }
+  }
 
   return (
     <div
@@ -77,16 +112,48 @@ function App() {
       </header>
 
       <nav className="tabs tabs-scroll" aria-label="Secciones">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`tab-btn ${tab === t.id ? 'active' : ''}`}
-            onClick={() => setTab(t.id)}
-          >
-            <span className="tab-btn-label">{t.label}</span>
-          </button>
-        ))}
+        {TABS.map((t) => {
+          const label = getTabLabel(t.id, store.state.tabLabels)
+          const isEditing = editingTabId === t.id
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className={`tab-btn ${tab === t.id ? 'active' : ''} ${isEditing ? 'tab-btn-editing' : ''}`}
+              onClick={() => {
+                if (isEditing) return
+                if (editingTabId) commitTabEdit()
+                setTab(t.id)
+              }}
+              onDoubleClick={(e) => {
+                e.preventDefault()
+                beginTabEdit(t.id)
+              }}
+              title={
+                isEditing
+                  ? undefined
+                  : `${label} — doble clic para renombrar`
+              }
+            >
+              {isEditing ? (
+                <input
+                  type="text"
+                  className="tab-label-edit"
+                  value={editingTabDraft}
+                  maxLength={TAB_LABEL_MAX_LEN}
+                  aria-label={`Nombre de la sección ${DEFAULT_TAB_LABELS[t.id]}`}
+                  onChange={(e) => setEditingTabDraft(e.target.value)}
+                  onBlur={commitTabEdit}
+                  onKeyDown={onTabLabelKeyDown}
+                  onClick={(e) => e.stopPropagation()}
+                  autoFocus
+                />
+              ) : (
+                <span className="tab-btn-label">{label}</span>
+              )}
+            </button>
+          )
+        })}
       </nav>
 
       <main className="main">
@@ -101,6 +168,8 @@ function App() {
           <RapidoView
             plan={store.activePlan}
             onAddExpense={store.addExpense}
+            onUpdateExpense={store.updateExpense}
+            onRemoveExpense={store.removeExpense}
           />
         )}
         {tab === 'presupuesto' && (
@@ -135,6 +204,8 @@ function App() {
           <DatosView
             state={store.state}
             onReplaceState={store.replaceState}
+            onSetTabLabel={store.setTabLabel}
+            onResetTabLabels={store.resetTabLabels}
           />
         )}
       </main>

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { money } from '../lib/format'
 import { AccentSelect } from '../components/AccentSelect'
 import { MoneyInput } from '../components/MoneyInput'
-import type { MonthPlan } from '../types/finance'
+import type { Expense, MonthPlan } from '../types/finance'
 
 type Props = {
   plan: MonthPlan
@@ -12,20 +12,67 @@ type Props = {
     date: string
     note?: string
   }) => void
+  onUpdateExpense: (
+    id: string,
+    p: {
+      categoryId: string
+      amount: number
+      date: string
+      note?: string
+    },
+  ) => void
+  onRemoveExpense: (id: string) => void
 }
 
-export function RapidoView({ plan, onAddExpense }: Props) {
+export function RapidoView({
+  plan,
+  onAddExpense,
+  onUpdateExpense,
+  onRemoveExpense,
+}: Props) {
   const today = new Date().toISOString().slice(0, 10)
   const [amount, setAmount] = useState(0)
   const [categoryId, setCategoryId] = useState(plan.categories[0]?.id ?? '')
   const [note, setNote] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
+
+  const resetForm = () => {
+    setAmount(0)
+    setNote('')
+    setCategoryId(plan.categories[0]?.id ?? '')
+    setEditingId(null)
+  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (amount <= 0 || !categoryId) return
-    onAddExpense({ categoryId, amount, date: today, note: note || undefined })
-    setAmount(0)
-    setNote('')
+    const payload = {
+      categoryId,
+      amount,
+      date: today,
+      note: note.trim() || undefined,
+    }
+    if (editingId) {
+      onUpdateExpense(editingId, payload)
+    } else {
+      onAddExpense(payload)
+    }
+    resetForm()
+  }
+
+  const startEdit = (expense: Expense) => {
+    setEditingId(expense.id)
+    setAmount(expense.amount)
+    setCategoryId(expense.categoryId)
+    setNote(expense.note ?? '')
+  }
+
+  const tryRemove = (expense: Expense) => {
+    const cat = plan.categories.find((c) => c.id === expense.categoryId)
+    const label = cat?.name ?? 'este gasto'
+    if (!window.confirm(`¿Eliminar ${label} por ${money(expense.amount)}?`)) return
+    if (editingId === expense.id) resetForm()
+    onRemoveExpense(expense.id)
   }
 
   return (
@@ -34,9 +81,12 @@ export function RapidoView({ plan, onAddExpense }: Props) {
       <p className="hint">Montos en pesos mexicanos (MXN). Captura rápida del día.</p>
 
       <form className="quick-form" onSubmit={submit}>
+        {editingId && (
+          <p className="hint editing-banner">Editando gasto — guarda o cancela.</p>
+        )}
         <label>
           Monto del gasto
-          <MoneyInput value={amount} onChange={setAmount} autoFocus />
+          <MoneyInput value={amount} onChange={setAmount} autoFocus={!editingId} />
         </label>
         <label>
           Categoría
@@ -59,8 +109,13 @@ export function RapidoView({ plan, onAddExpense }: Props) {
           />
         </label>
         <button type="submit" className="btn primary" disabled={amount <= 0}>
-          Registrar gasto
+          {editingId ? 'Guardar cambios' : 'Registrar gasto'}
         </button>
+        {editingId && (
+          <button type="button" className="btn" onClick={resetForm}>
+            Cancelar edición
+          </button>
+        )}
       </form>
 
       <section className="block">
@@ -68,16 +123,43 @@ export function RapidoView({ plan, onAddExpense }: Props) {
         {plan.expenses.length === 0 ? (
           <p className="hint">Aún no hay gastos este mes.</p>
         ) : (
-          <ul className="list">
+          <ul className="list expense-list">
             {[...plan.expenses]
               .reverse()
-              .slice(0, 8)
+              .slice(0, 12)
               .map((e) => {
                 const cat = plan.categories.find((c) => c.id === e.categoryId)
+                const isEditing = editingId === e.id
                 return (
-                  <li key={e.id}>
-                    <span>{cat?.name ?? '—'}</span>
-                    <span>{money(e.amount)}</span>
+                  <li
+                    key={e.id}
+                    className={`expense-item ${isEditing ? 'expense-item-editing' : ''}`}
+                  >
+                    <div className="expense-item-text">
+                      <span className="expense-item-cat">
+                        {cat?.name ?? '—'}
+                      </span>
+                      {e.note ? (
+                        <span className="expense-item-note">{e.note}</span>
+                      ) : null}
+                    </div>
+                    <span className="expense-item-amount">{money(e.amount)}</span>
+                    <div className="expense-item-actions">
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        onClick={() => startEdit(e)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="btn ghost danger"
+                        onClick={() => tryRemove(e)}
+                      >
+                        Quitar
+                      </button>
+                    </div>
                   </li>
                 )
               })}

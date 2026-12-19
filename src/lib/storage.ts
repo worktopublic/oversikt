@@ -1,5 +1,6 @@
 import type { CreditCard, FinanceState, MonthPlan } from '../types/finance'
 import { LEGACY_STORAGE_KEYS, STORAGE_KEY } from './appConfig'
+import { sanitizeTabLabels } from './tabs'
 import { DEFAULT_CARD_COLOR } from './cardColors'
 import { createEmptyMonth } from './defaults'
 import { syncPlanIncome } from './income'
@@ -33,6 +34,7 @@ export function migrateFinanceState(raw: FinanceState): FinanceState {
     months,
     cards: (raw.cards ?? []).map(normalizeCard),
     msiPlans: raw.msiPlans ?? [],
+    tabLabels: sanitizeTabLabels(raw.tabLabels),
   }
 }
 

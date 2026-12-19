@@ -361,6 +361,35 @@ body {
   outline-offset: 2px;
 }
 
+.tab-btn-editing {
+  cursor: text;
+}
+
+.tab-label-edit {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid var(--tab-accent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 10px;
+  min-width: 4.5rem;
+  max-width: 10rem;
+  height: calc(var(--touch-min) - 4px);
+  box-sizing: border-box;
+}
+
+.tab-label-edit:focus {
+  outline: 2px solid var(--tab-accent);
+  outline-offset: 1px;
+}
+
+.section-labels-table {
+  margin-bottom: 10px;
+}
+
 .tabs button:focus-visible,
 .btn:focus-visible,
 input:focus-visible,
@@ -649,12 +678,6 @@ select option:checked {
   margin-top: 8px;
 }
 
-.categories-heading {
-  margin: 8px 0 8px;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
 .savings-stats {
   list-style: none;
   margin: 0 0 16px;
@@ -709,10 +732,24 @@ select option:checked {
   font-size: 0.85rem;
 }
 
+.income-table th,
 .income-table td {
   border: 1px solid var(--border);
   padding: 6px 8px;
   vertical-align: middle;
+}
+
+.income-table th {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  background: var(--bg);
+}
+
+.income-table th.income-table-amount {
+  text-align: right;
 }
 
 .income-table-concept {
@@ -731,22 +768,29 @@ select option:checked {
   text-align: center;
 }
 
-.income-concept-input {
+/* Gana sobre input[type='text'] global (cápsulas) dentro de tablas */
+input.income-concept-input[type='text'] {
   width: 100%;
   font: inherit;
   border: none;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   padding: 4px 2px;
   min-height: 1.5rem;
+  box-shadow: none;
 }
 
-.income-concept-input:focus {
+input.income-concept-input[type='text']:focus {
   outline: none;
 }
 
-.income-concept-input::placeholder {
+input.income-concept-input[type='text']::placeholder {
   color: var(--muted);
+}
+
+.income-table td:focus-within {
+  box-shadow: inset 0 0 0 2px var(--tab-accent);
 }
 
 .income-inline-date {
@@ -768,18 +812,32 @@ select option:checked {
 
 .income-table .money-input-wrap.table-money {
   border: none;
-  min-height: 36px;
+  border-radius: 0;
+  min-height: 0;
   background: transparent;
   box-shadow: none;
+  max-width: none;
+  width: 100%;
+}
+
+.income-table .money-input-wrap.table-money:focus-within {
+  outline: none;
 }
 
 .income-table .table-money .money-input-currency {
   padding-left: 0;
+  font-size: 0.85rem;
 }
 
-.income-table .table-money .money-input {
+.income-table .money-input-wrap.table-money .money-input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  min-height: 1.5rem;
+  padding: 4px 2px;
   font-size: 0.9rem;
-  padding-right: 0;
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .income-table-add {
@@ -894,28 +952,6 @@ select option:checked {
   background: var(--danger);
 }
 
-.budget-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.budget-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.name-input {
-  flex: 1;
-  font-size: 0.95rem;
-}
-
 .btn.icon-only {
   padding: 4px 10px;
   font-size: 1.2rem;
@@ -948,6 +984,68 @@ select option:checked {
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.9rem;
+}
+
+.expense-item {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 10px;
+  padding: 10px 0;
+}
+
+.expense-item-editing {
+  background: var(--accent-soft);
+  margin: 0 -6px;
+  padding-left: 6px;
+  padding-right: 6px;
+  border-radius: 8px;
+}
+
+.expense-item-text {
+  flex: 1 1 8rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.expense-item-cat {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.expense-item-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.expense-item-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.expense-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+
+.expense-item-actions .btn.ghost {
+  padding: 4px 8px;
+  min-height: 0;
+  font-size: 0.78rem;
+}
+
+.editing-banner {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border-radius: 8px;
 }
 
 .card-list {
@@ -1289,15 +1387,6 @@ select option:checked {
 
   .stat strong {
     font-size: 1.1rem;
-  }
-
-  .budget-list li {
-    flex-wrap: wrap;
-  }
-
-  .budget-list .name-input {
-    width: 100%;
-    flex: 1 1 100%;
   }
 
   .money-input.compact {

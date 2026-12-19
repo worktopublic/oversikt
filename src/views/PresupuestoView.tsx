@@ -62,39 +62,78 @@ export function PresupuestoView({
         MXN · total en categorías: <strong>{money(total)}</strong>
       </p>
 
-      <h3 className="categories-heading">Categorías</h3>
-
-      <ul className="budget-list">
-        {plan.categories.map((c) => (
-          <li key={c.id}>
-            <input
-              type="text"
-              className="name-input"
-              value={c.name}
-              onChange={(e) => updateName(c.id, e.target.value)}
-              aria-label="Nombre de categoría"
-            />
-            <MoneyInput
-              value={c.limit}
-              onChange={(n) => updateLimit(c.id, n)}
-              className="compact"
-            />
-            <button
-              type="button"
-              className="btn ghost danger icon-only"
-              aria-label={`Borrar ${c.name}`}
-              onClick={() => tryDelete(c.id, c.name)}
-              disabled={plan.categories.length <= 1}
-            >
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <button type="button" className="btn" onClick={addCategory}>
-        + Categoría
-      </button>
+      <section className="income-table-section">
+        <div className="income-table-header">Categorías</div>
+        <div className="income-table-wrap">
+          <table className="income-table">
+            <thead>
+              <tr>
+                <th className="income-table-concept" scope="col">
+                  Categoría
+                </th>
+                <th className="income-table-amount" scope="col">
+                  Presupuesto
+                </th>
+                <th className="income-table-actions" scope="col">
+                  <span className="visually-hidden">Acciones</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {plan.categories.map((c) => (
+                <tr key={c.id}>
+                  <td className="income-table-concept">
+                    <input
+                      type="text"
+                      className="income-concept-input"
+                      value={c.name}
+                      onChange={(e) => updateName(c.id, e.target.value)}
+                      aria-label="Nombre de categoría"
+                    />
+                  </td>
+                  <td className="income-table-amount">
+                    <MoneyInput
+                      className="compact table-money"
+                      value={c.limit}
+                      onChange={(n) => updateLimit(c.id, n)}
+                    />
+                  </td>
+                  <td className="income-table-actions">
+                    <button
+                      type="button"
+                      className="btn ghost danger icon-only"
+                      aria-label={`Borrar ${c.name}`}
+                      onClick={() => tryDelete(c.id, c.name)}
+                      disabled={plan.categories.length <= 1}
+                    >
+                      ×
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              <tr className="income-table-placeholder-row">
+                <td className="income-table-concept" colSpan={3}>
+                  <button
+                    type="button"
+                    className="btn ghost income-table-add"
+                    onClick={addCategory}
+                  >
+                    + Categoría
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total</td>
+                <td className="income-table-total-amount" colSpan={2}>
+                  {money(total)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
 
       <button type="button" className="btn copy-btn" onClick={onCopyToNextMonth}>
         Copiar categorías a {nextLabel}

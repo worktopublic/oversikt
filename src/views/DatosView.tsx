@@ -7,14 +7,28 @@ import {
   pushToCloud,
 } from '../lib/supabaseClient'
 import { getOrCreateSyncId, setSyncId } from '../lib/syncId'
+import {
+  DEFAULT_TAB_LABELS,
+  getTabLabel,
+  TAB_LABEL_MAX_LEN,
+  TABS,
+  type TabId,
+} from '../lib/tabs'
 import type { FinanceState } from '../types/finance'
 
 type Props = {
   state: FinanceState
   onReplaceState: (state: FinanceState) => void
+  onSetTabLabel: (id: TabId, label: string) => void
+  onResetTabLabels: () => void
 }
 
-export function DatosView({ state, onReplaceState }: Props) {
+export function DatosView({
+  state,
+  onReplaceState,
+  onSetTabLabel,
+  onResetTabLabels,
+}: Props) {
   const [syncId, setSyncIdLocal] = useState(() => getOrCreateSyncId())
   const [inputId, setInputId] = useState('')
   const [status, setStatus] = useState<string | null>(null)
@@ -120,6 +134,55 @@ export function DatosView({ state, onReplaceState }: Props) {
         usar otro navegador o celular, guarda tu <strong>código de datos</strong>{' '}
         o un archivo de respaldo.
       </p>
+
+      <section className="block">
+        <h3>Nombres de las secciones</h3>
+        <p className="hint">
+          Personaliza las etiquetas de la barra superior. También puedes hacer{' '}
+          <strong>doble clic</strong> en una pestaña para editarla ahí.
+        </p>
+        <div className="income-table-wrap">
+          <table className="income-table section-labels-table">
+            <thead>
+              <tr>
+                <th className="income-table-concept" scope="col">
+                  Sección
+                </th>
+                <th className="income-table-concept" scope="col">
+                  Nombre visible
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {TABS.map((t) => (
+                <tr key={t.id}>
+                  <td className="income-table-concept">
+                    <span className="muted-val">{DEFAULT_TAB_LABELS[t.id]}</span>
+                  </td>
+                  <td className="income-table-concept">
+                    <input
+                      type="text"
+                      className="income-concept-input"
+                      value={getTabLabel(t.id, state.tabLabels)}
+                      maxLength={TAB_LABEL_MAX_LEN}
+                      aria-label={`Nombre visible para ${DEFAULT_TAB_LABELS[t.id]}`}
+                      onChange={(e) => onSetTabLabel(t.id, e.target.value)}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <button
+          type="button"
+          className="btn"
+          onClick={onResetTabLabels}
+          disabled={!state.tabLabels}
+        >
+          Restaurar nombres predeterminados
+        </button>
+      </section>
 
       <section className="block">
         <h3>Código de datos</h3>
