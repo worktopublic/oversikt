@@ -100,7 +100,7 @@ body {
   align-items: center;
   gap: 8px;
   flex-wrap: nowrap;
-  padding: 4px 2px 0;
+  padding: 0 2px;
 }
 
 .theme-toggle {
@@ -128,7 +128,9 @@ body {
   width: 100%;
   font: inherit;
   font-weight: 500;
-  padding: 10px 14px;
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  line-height: 1;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -139,6 +141,7 @@ body {
   column-gap: 8px;
   cursor: pointer;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .month-picker-trigger:focus-visible {
@@ -168,7 +171,7 @@ body {
   top: calc(100% + 8px);
   transform: translateX(-50%);
   width: min(18.5rem, calc(100vw - 32px));
-  padding: 14px 12px 12px;
+  padding: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -298,7 +301,6 @@ body {
   flex-wrap: nowrap;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 0;
 }
 
 .tabs-scroll::-webkit-scrollbar {
@@ -311,7 +313,7 @@ body {
   flex-shrink: 0;
   border: none;
   background: transparent;
-  padding: 2px;
+  padding: 0;
   margin: 0;
   cursor: pointer;
   font: inherit;
@@ -320,13 +322,15 @@ body {
 }
 
 .tabs .tab-btn-label {
-  display: inline-block;
-  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
   min-height: var(--touch-min);
   border-radius: 8px;
   font-size: 0.8rem;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1;
   color: var(--muted);
   white-space: nowrap;
   box-sizing: border-box;
@@ -482,12 +486,15 @@ input[type='number'],
 input[type='month'],
 select {
   font: inherit;
-  padding: 12px 14px;
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  line-height: 1;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   accent-color: var(--tab-accent);
+  box-sizing: border-box;
 }
 
 input::placeholder,
@@ -510,7 +517,9 @@ select option:checked {
 .accent-select-trigger {
   width: 100%;
   font: inherit;
-  padding: 12px 14px;
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  line-height: 1;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
@@ -521,6 +530,7 @@ select option:checked {
   gap: 10px;
   cursor: pointer;
   text-align: left;
+  box-sizing: border-box;
 }
 
 .accent-select-trigger:focus-visible {
@@ -560,7 +570,11 @@ select option:checked {
 }
 
 .accent-select-option {
-  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  line-height: 1;
   border-radius: 8px;
   cursor: pointer;
   color: var(--text);
@@ -601,14 +615,16 @@ select option:checked {
   font: inherit;
   border: 1px solid var(--border);
   background: var(--surface);
-  padding: 12px 16px;
+  padding: 0 16px;
   min-height: var(--touch-min);
+  line-height: 1;
   border-radius: 10px;
   cursor: pointer;
   color: var(--text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
 }
 
 .btn.primary {
@@ -638,7 +654,7 @@ select option:checked {
 
 .btn.icon {
   min-width: var(--touch-min);
-  padding: 10px 12px;
+  padding: 0;
   background: var(--surface);
 }
 
@@ -1033,7 +1049,7 @@ select option:checked {
 
   .month-picker-trigger {
     font-size: 0.85rem;
-    padding: 10px 10px;
+    padding: 0 10px;
   }
 
   .stat {
