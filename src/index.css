@@ -655,8 +655,34 @@ select option:checked {
   font-weight: 600;
 }
 
+.savings-stats {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.savings-stats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.savings-stats li:last-child {
+  border-bottom: none;
+}
+
+.savings-stats strong {
+  font-variant-numeric: tabular-nums;
+}
+
 .income-table-section {
-  margin-top: 20px;
+  margin-top: 0;
 }
 
 .income-table-header {

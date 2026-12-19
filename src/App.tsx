@@ -6,6 +6,7 @@ import { TAB_ACCENTS } from './lib/tabAccents'
 import { TABS, type TabId } from './lib/tabs'
 import { AnualView } from './views/AnualView'
 import { DatosView } from './views/DatosView'
+import { AhorroView } from './views/AhorroView'
 import { PresupuestoView } from './views/PresupuestoView'
 import { RapidoView } from './views/RapidoView'
 import { ResumenView } from './views/ResumenView'
@@ -108,7 +109,15 @@ function App() {
             plan={store.activePlan}
             onUpdatePlan={store.updatePlan}
             onDeleteCategory={store.deleteCategory}
-            onCopyToNextMonth={store.copyBudgetToNextMonth}
+            onCopyToNextMonth={store.copyCategoriesToNextMonth}
+          />
+        )}
+        {tab === 'ahorro' && (
+          <AhorroView
+            activeMonth={store.state.activeMonth}
+            plan={store.activePlan}
+            onUpdatePlan={store.updatePlan}
+            onCopyToNextMonth={store.copySavingsToNextMonth}
           />
         )}
         {tab === 'tarjetas' && (

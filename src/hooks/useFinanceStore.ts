@@ -141,16 +141,34 @@ export function useFinanceStore() {
     }))
   }, [])
 
-  const copyBudgetToNextMonth = useCallback(() => {
+  const copyCategoriesToNextMonth = useCallback(() => {
+    setState((s) => {
+      const fromKey = s.activeMonth
+      const toKey = addMonths(fromKey, 1)
+      const from = s.months[fromKey] ?? createEmptyMonth()
+      const existing = s.months[toKey] ?? createEmptyMonth()
+      const categories = from.categories.map((c) => ({ ...c }))
+      return ensureMonth(
+        {
+          ...s,
+          months: {
+            ...s.months,
+            [toKey]: { ...existing, categories },
+          },
+        },
+        toKey,
+      )
+    })
+  }, [])
+
+  const copySavingsToNextMonth = useCallback(() => {
     setState((s) => {
       const fromKey = s.activeMonth
       const toKey = addMonths(fromKey, 1)
       const from = syncPlanIncome(s.months[fromKey] ?? createEmptyMonth())
       const existing = s.months[toKey] ?? createEmptyMonth()
-      const categories = from.categories.map((c) => ({ ...c }))
       const nextMonth = syncPlanIncome({
         ...existing,
-        categories,
         savingsTarget: from.savingsTarget,
         incomeBreakdown: structuredClone(from.incomeBreakdown),
       })
@@ -201,7 +219,8 @@ export function useFinanceStore() {
     removeCard,
     addMsi,
     removeMsi,
-    copyBudgetToNextMonth,
+    copyCategoriesToNextMonth,
+    copySavingsToNextMonth,
     deleteCategory,
     replaceState,
   }
