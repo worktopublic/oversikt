@@ -34,7 +34,7 @@ export function monthPickerOptions(
   const end = addMonths(center, monthsForward)
   const options: { value: string; label: string }[] = []
   let cur = addMonths(center, -monthsBack)
-  while (monthIndex(cur, end) <= 0) {
+  while (monthIndex(cur, end) >= 0) {
     options.push({ value: cur, label: monthLabel(cur) })
     cur = addMonths(cur, 1)
   }
