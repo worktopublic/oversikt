@@ -158,10 +158,22 @@ export function TarjetasView({
                     className={`color-swatch ${draft.color === hex ? 'selected' : ''}`}
                     style={{ background: hex }}
                     aria-label={`Color ${hex}`}
+                    aria-pressed={draft.color === hex}
                     onClick={() => setDraft({ ...draft, color: hex })}
                   />
                 ))}
               </div>
+              <label className="color-custom">
+                Otro color
+                <input
+                  type="color"
+                  className="color-custom-input"
+                  value={draft.color || DEFAULT_CARD_COLOR}
+                  onChange={(e) =>
+                    setDraft({ ...draft, color: e.target.value })
+                  }
+                />
+              </label>
             </fieldset>
             <div className="modal-actions">
               <button type="button" className="btn ghost" onClick={() => setDraft(null)}>

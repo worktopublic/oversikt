@@ -844,23 +844,49 @@ select option:checked {
 }
 
 .color-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  max-width: 17.5rem;
 }
 
 .color-swatch {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid transparent;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
   cursor: pointer;
   padding: 0;
+  min-height: 0;
+}
+
+[data-theme='dark'] .color-swatch {
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .color-swatch.selected {
-  border-color: var(--text);
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--tab-accent);
+  outline-offset: 1px;
+}
+
+.color-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.color-custom-input {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
 }
 
 .card-actions {
