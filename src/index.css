@@ -70,7 +70,8 @@ body {
   select,
   textarea,
   .sync-code,
-  .modal
+  .modal,
+  .money-input-wrap
 ) {
   box-shadow: none;
   -webkit-box-shadow: none;
@@ -595,15 +596,54 @@ select option:checked {
   background: var(--tab-accent);
 }
 
-.money-input {
+.money-input-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch-min);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-sizing: border-box;
+}
+
+.money-input-wrap:focus-within {
+  outline: 2px solid var(--tab-accent);
+  outline-offset: 2px;
+}
+
+.money-input-currency {
+  flex-shrink: 0;
+  padding-left: 14px;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.money-input-wrap .money-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  min-height: calc(var(--touch-min) - 2px);
+  padding: 0 14px 0 8px;
+  text-align: right;
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: 1;
 }
 
-.money-input.compact {
-  font-size: 1rem;
+.money-input-wrap .money-input:focus {
+  outline: none;
+}
+
+.money-input-wrap.compact {
   max-width: 8.5rem;
+}
+
+.money-input-wrap.compact .money-input {
+  font-size: 1rem;
 }
 
 .quick-form {
