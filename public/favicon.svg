@@ -1,17 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Oversikt">
-  <rect x="11" y="44" width="42" height="7" rx="2.5" fill="#2e7d32"/>
-  <rect x="11" y="39" width="42" height="7" rx="2.5" fill="#388e3c"/>
-  <rect x="11" y="13" width="42" height="30" rx="6" fill="#4caf50"/>
-  <rect x="15" y="17" width="34" height="22" rx="3" fill="none" stroke="#2e6b32" stroke-width="2"/>
-  <circle cx="45" cy="26" r="7" fill="#2e7d32" opacity="0.35"/>
-  <rect x="28" y="13" width="8" height="30" fill="#e8d9b8"/>
-  <rect x="28" y="39" width="8" height="5" fill="#c9b48c"/>
   <text
-    x="21"
-    y="34"
-    fill="#fff"
+    x="32"
+    y="44"
+    text-anchor="middle"
+    fill="#1a1a1a"
     font-family="Segoe UI, system-ui, sans-serif"
-    font-size="22"
+    font-size="48"
     font-weight="700"
   >
     $
