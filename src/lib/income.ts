@@ -2,10 +2,29 @@ import type { MonthIncomeBreakdown, MonthPlan, QuincenaSlot } from '../types/fin
 
 export function defaultIncomeBreakdown(): MonthIncomeBreakdown {
   return {
-    quincena1: { amount: 0, payDate: '' },
-    quincena2: { amount: 0, payDate: '' },
+    quincena1: { label: '', amount: 0, payDate: '' },
+    quincena2: { label: '', amount: 0, payDate: '' },
     extras: [],
   }
+}
+
+export function quincenaPlaceholder(
+  slot: QuincenaSlot,
+  fallback: string,
+): string {
+  if (slot.label.trim()) return slot.label.trim()
+  if (slot.payDate) {
+    const day = Number(slot.payDate.slice(8, 10))
+    if (day >= 1 && day <= 31) return `${day} de cada mes`
+  }
+  return fallback
+}
+
+export function labelFromPayDate(payDate: string): string {
+  if (!payDate) return ''
+  const day = Number(payDate.slice(8, 10))
+  if (day >= 1 && day <= 31) return `${day} de cada mes`
+  return ''
 }
 
 export function incomeFromBreakdown(b: MonthIncomeBreakdown): number {
@@ -19,16 +38,22 @@ export function ensureIncomeBreakdown(
   if (plan.incomeBreakdown) {
     return {
       ...plan.incomeBreakdown,
-      quincena1: { ...plan.incomeBreakdown.quincena1 },
-      quincena2: { ...plan.incomeBreakdown.quincena2 },
+      quincena1: {
+        ...plan.incomeBreakdown.quincena1,
+        label: plan.incomeBreakdown.quincena1.label ?? '',
+      },
+      quincena2: {
+        ...plan.incomeBreakdown.quincena2,
+        label: plan.incomeBreakdown.quincena2.label ?? '',
+      },
       extras: plan.incomeBreakdown.extras.map((e) => ({ ...e })),
     }
   }
   const total = plan.income ?? 0
   if (total <= 0) return defaultIncomeBreakdown()
   return {
-    quincena1: { amount: total / 2, payDate: '' },
-    quincena2: { amount: total / 2, payDate: '' },
+    quincena1: { label: '', amount: total / 2, payDate: '' },
+    quincena2: { label: '', amount: total / 2, payDate: '' },
     extras: [],
   }
 }

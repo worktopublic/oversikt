@@ -15,6 +15,8 @@ export interface Expense {
 }
 
 export interface QuincenaSlot {
+  /** Ej. "Vales", "10 de cada mes". */
+  label: string
   amount: number
   /** Fecha esperada de pago (YYYY-MM-DD), vacío si aún no la defines. */
   payDate: string

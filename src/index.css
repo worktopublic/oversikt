@@ -649,146 +649,132 @@ select option:checked {
   margin-top: 8px;
 }
 
-.income-section {
-  margin-top: 4px;
-}
-
-.income-section h3 {
-  margin-bottom: 2px;
-}
-
-.income-hint {
-  margin-bottom: 8px !important;
-  font-size: 0.82rem;
-}
-
-.quincena-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.quincena-col {
-  min-width: 0;
-}
-
-.quincena-title {
-  margin: 0 0 4px;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.quincena-amount.money-input-wrap {
-  max-width: none;
-}
-
-.quincena-date {
-  margin: 6px 0 0;
-  gap: 4px;
-  font-size: 0.75rem;
-}
-
-.quincena-date input {
-  min-height: 38px;
-  padding: 0 10px;
-  font-size: 0.8rem;
-}
-
-.income-summary-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  align-items: end;
-  margin-top: 10px;
-}
-
-.income-extras {
-  margin-top: 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 6px 10px 8px;
-  background: var(--surface);
-}
-
-.income-extras summary {
-  cursor: pointer;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--text);
-  list-style: none;
-}
-
-.income-extras summary::-webkit-details-marker {
-  display: none;
-}
-
-.income-extras-body {
-  margin-top: 8px;
-}
-
-.income-extras-body .hint {
-  margin-bottom: 6px;
-}
-
-.income-extras-add {
-  width: 100%;
-  margin-top: 4px;
-}
-
-.extra-income-list {
-  list-style: none;
-  margin: 0 0 8px;
-  padding: 0;
-}
-
-.extra-income-row {
-  display: grid;
-  grid-template-columns: 1fr minmax(6.5rem, 8.5rem) auto auto;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.extra-income-row .name-input {
-  min-width: 0;
-}
-
-.extra-date {
-  font: inherit;
-  min-height: var(--touch-min);
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  box-sizing: border-box;
-  max-width: 9.5rem;
-}
-
-.income-total {
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.3;
-  padding-bottom: 10px;
-}
-
-.savings-field {
-  margin-bottom: 0;
-  font-size: 0.75rem;
-  gap: 4px;
-}
-
 .categories-heading {
-  margin: 14px 0 8px;
+  margin: 8px 0 8px;
   font-size: 0.95rem;
   font-weight: 600;
 }
 
-@media (max-width: 360px) {
-  .quincena-grid,
-  .income-summary-row {
-    grid-template-columns: 1fr;
-  }
+.income-table-section {
+  margin-top: 20px;
+}
+
+.income-table-header {
+  background: var(--tab-accent);
+  color: var(--accent-on);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+}
+
+.income-table-wrap {
+  overflow-x: auto;
+}
+
+.income-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+
+.income-table td {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+.income-table-concept {
+  width: 52%;
+  min-width: 8rem;
+}
+
+.income-table-amount {
+  width: 40%;
+  text-align: right;
+}
+
+.income-table-actions {
+  width: 2.5rem;
+  padding: 0 4px;
+  text-align: center;
+}
+
+.income-concept-input {
+  width: 100%;
+  font: inherit;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 4px 2px;
+  min-height: 1.5rem;
+}
+
+.income-concept-input:focus {
+  outline: none;
+}
+
+.income-concept-input::placeholder {
+  color: var(--muted);
+}
+
+.income-inline-date {
+  display: block;
+  margin-top: 2px;
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--muted);
+  border: none;
+  background: transparent;
+  padding: 0;
+  max-width: 100%;
+}
+
+.income-inline-date:focus {
+  outline: 1px solid var(--tab-accent);
+  border-radius: 4px;
+}
+
+.income-table .money-input-wrap.table-money {
+  border: none;
+  min-height: 36px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.income-table .table-money .money-input-currency {
+  padding-left: 0;
+}
+
+.income-table .table-money .money-input {
+  font-size: 0.9rem;
+  padding-right: 0;
+}
+
+.income-table-add {
+  width: 100%;
+  justify-content: center;
+  font-size: 0.82rem;
+}
+
+.income-table-placeholder-row .muted-val {
+  font-size: 0.82rem;
+}
+
+.income-table tfoot td {
+  font-weight: 600;
+  border-top: 2px solid var(--tab-accent);
+  padding: 10px 8px;
+}
+
+.income-table-total-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .inline-fields {
