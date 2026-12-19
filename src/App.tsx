@@ -55,10 +55,10 @@ function App() {
           <button
             key={t.id}
             type="button"
-            className={tab === t.id ? 'active' : ''}
+            className={`tab-btn ${tab === t.id ? 'active' : ''}`}
             onClick={() => setTab(t.id)}
           >
-            {t.label}
+            <span className="tab-btn-label">{t.label}</span>
           </button>
         ))}
       </nav>
