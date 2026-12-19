@@ -179,13 +179,6 @@ export function DatosView({ state, onReplaceState }: Props) {
         </div>
       </section>
 
-      {!cloudSyncEnabled && (
-        <p className="hint cloud-hint">
-          La copia automática en la nube se activa cuando publicas la app con
-          Supabase (ver README del proyecto).
-        </p>
-      )}
-
       {status && <p className="status-msg">{status}</p>}
     </div>
   )
