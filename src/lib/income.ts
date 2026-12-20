@@ -1,10 +1,32 @@
-import type { MonthIncomeBreakdown, MonthPlan, QuincenaSlot } from '../types/finance'
+import type {
+  MonthIncomeBreakdown,
+  MonthPlan,
+  OccasionalIncome,
+  QuincenaSlot,
+} from '../types/finance'
+import { EXCEL_DEFAULT_INCOME } from './nominaTemplate'
 
 export function defaultIncomeBreakdown(): MonthIncomeBreakdown {
+  const q10 =
+    EXCEL_DEFAULT_INCOME.find((r) => r.label.startsWith('10'))?.amount ?? 0
+  const q25 =
+    EXCEL_DEFAULT_INCOME.find((r) => r.label.startsWith('25'))?.amount ?? 0
+  const extras: OccasionalIncome[] = []
+  for (const row of EXCEL_DEFAULT_INCOME) {
+    if (row.label.startsWith('10') || row.label.startsWith('25')) continue
+    if (row.amount > 0 || row.label.toLowerCase().includes('otros')) {
+      extras.push({
+        id: crypto.randomUUID(),
+        label: row.label,
+        amount: row.amount,
+        date: '',
+      })
+    }
+  }
   return {
-    quincena1: { label: '', amount: 0, payDate: '' },
-    quincena2: { label: '', amount: 0, payDate: '' },
-    extras: [],
+    quincena1: { label: '10 de cada mes', amount: q10, payDate: '' },
+    quincena2: { label: '25 de cada mes', amount: q25, payDate: '' },
+    extras,
   }
 }
 

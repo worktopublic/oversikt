@@ -173,13 +173,19 @@ export function useFinanceStore() {
       const toKey = addMonths(fromKey, 1)
       const from = s.months[fromKey] ?? createEmptyMonth()
       const existing = s.months[toKey] ?? createEmptyMonth()
-      const categories = from.categories.map((c) => ({ ...c }))
+      const budgetLines = from.budgetLines.map((l) => ({ ...l }))
+      const nextMonth = syncPlanIncome({
+        ...existing,
+        budgetLines,
+        savingsTarget: from.savingsTarget,
+        incomeBreakdown: structuredClone(from.incomeBreakdown),
+      })
       return ensureMonth(
         {
           ...s,
           months: {
             ...s.months,
-            [toKey]: { ...existing, categories },
+            [toKey]: nextMonth,
           },
         },
         toKey,
@@ -211,7 +217,7 @@ export function useFinanceStore() {
     })
   }, [])
 
-  const deleteCategory = useCallback((categoryId: string) => {
+  const deleteCategory = useCallback((lineId: string) => {
     setState((s) => {
       const plan = s.months[s.activeMonth] ?? createEmptyMonth()
       return {
@@ -220,8 +226,8 @@ export function useFinanceStore() {
           ...s.months,
           [s.activeMonth]: {
             ...plan,
-            categories: plan.categories.filter((c) => c.id !== categoryId),
-            expenses: plan.expenses.filter((e) => e.categoryId !== categoryId),
+            budgetLines: plan.budgetLines.filter((l) => l.id !== lineId),
+            expenses: plan.expenses.filter((e) => e.lineId !== lineId),
           },
         },
       }

@@ -1,13 +1,28 @@
+import { MonthIncomeEditor } from '../components/MonthIncomeEditor'
 import { MoneyInput } from '../components/MoneyInput'
+import {
+  ensureBudgetLines,
+  lineId,
+  spentByLine,
+  totalMonthlyBudget,
+} from '../lib/budget'
 import { money } from '../lib/format'
+import { EXCEL_GROUP_COLORS } from '../lib/nominaTemplate'
 import { addMonths, monthLabel } from '../lib/month'
-import type { MonthPlan } from '../types/finance'
+import type { BudgetGroup, BudgetLine, MonthPlan } from '../types/finance'
+
+const GROUP_LABELS: Record<BudgetGroup, string> = {
+  necesidades: 'Necesidades',
+  deseos: 'Deseos',
+  ahorros: 'Ahorros',
+  deuda: 'Deuda',
+}
 
 type Props = {
   activeMonth: string
   plan: MonthPlan
   onUpdatePlan: (patch: Partial<MonthPlan>) => void
-  onDeleteCategory: (categoryId: string) => void
+  onDeleteBudgetLine: (lineId: string) => void
   onCopyToNextMonth: () => void
 }
 
@@ -15,64 +30,89 @@ export function PresupuestoView({
   activeMonth,
   plan,
   onUpdatePlan,
-  onDeleteCategory,
+  onDeleteBudgetLine,
   onCopyToNextMonth,
 }: Props) {
-  const total = plan.categories.reduce((s, c) => s + c.limit, 0)
+  const lines = ensureBudgetLines(plan)
+  const total = totalMonthlyBudget(plan)
+  const spentMap = spentByLine(plan, activeMonth)
   const nextLabel = monthLabel(addMonths(activeMonth, 1))
 
-  const updateLimit = (id: string, limit: number) => {
-    onUpdatePlan({
-      categories: plan.categories.map((c) =>
-        c.id === id ? { ...c, limit } : c,
-      ),
-    })
+  const setLines = (budgetLines: BudgetLine[]) => {
+    onUpdatePlan({ budgetLines })
   }
 
-  const updateName = (id: string, name: string) => {
-    onUpdatePlan({
-      categories: plan.categories.map((c) =>
-        c.id === id ? { ...c, name } : c,
-      ),
-    })
+  const updateLine = (id: string, patch: Partial<BudgetLine>) => {
+    setLines(
+      lines.map((l) => (l.id === id ? { ...l, ...patch } : l)),
+    )
   }
 
-  const addCategory = () => {
-    onUpdatePlan({
-      categories: [
-        ...plan.categories,
-        { id: crypto.randomUUID(), name: 'Nueva categoría', limit: 0 },
-      ],
-    })
+  const addLine = () => {
+    const category = 'Nueva categoría'
+    const detail = 'Detalle'
+    setLines([
+      ...lines,
+      {
+        id: lineId(category, detail),
+        category,
+        detail,
+        monthly: 0,
+        group: 'necesidades',
+      },
+    ])
   }
 
-  const tryDelete = (id: string, name: string) => {
-    const used = plan.expenses.some((e) => e.categoryId === id)
+  const tryDelete = (line: BudgetLine) => {
+    const used = plan.expenses.some((e) => e.lineId === line.id)
     const msg = used
-      ? `¿Borrar "${name}"? También se quitarán los gastos de este mes en esa categoría.`
-      : `¿Borrar "${name}"?`
+      ? `¿Borrar «${line.detail}»? Se quitarán los gastos del mes ligados a esta fila.`
+      : `¿Borrar «${line.detail}»?`
     if (!window.confirm(msg)) return
-    onDeleteCategory(id)
+    onDeleteBudgetLine(line.id)
   }
 
   return (
     <div className="view">
-      <h2 className="view-title">Presupuesto</h2>
+      <h2 className="view-title">Presupuesto mensual</h2>
       <p className="hint">
-        MXN · total en categorías: <strong>{money(total)}</strong>
+        MXN · basado en tu libro{' '}
+        <strong>GastosPresupNom</strong> · total presupuestado:{' '}
+        <strong>{money(total)}</strong>
       </p>
 
-      <section className="income-table-section">
-        <div className="income-table-header">Categorías</div>
+      <ul className="budget-legend" aria-label="Código de colores">
+        {(Object.keys(GROUP_LABELS) as BudgetGroup[]).map((g) => (
+          <li key={g}>
+            <span
+              className="budget-legend-swatch"
+              style={{ background: EXCEL_GROUP_COLORS[g] }}
+              aria-hidden
+            />
+            {GROUP_LABELS[g]}
+          </li>
+        ))}
+      </ul>
+
+      <MonthIncomeEditor plan={plan} onUpdatePlan={onUpdatePlan} showSavingsRow />
+
+      <section className="income-table-section budget-sheet-section">
+        <div className="income-table-header">Presupuesto</div>
         <div className="income-table-wrap">
-          <table className="income-table">
+          <table className="income-table budget-sheet">
             <thead>
               <tr>
                 <th className="income-table-concept" scope="col">
-                  Categoría
+                  Categorías
+                </th>
+                <th className="income-table-concept" scope="col">
+                  Detalles
                 </th>
                 <th className="income-table-amount" scope="col">
-                  Presupuesto
+                  Mensual
+                </th>
+                <th className="income-table-amount" scope="col">
+                  Real
                 </th>
                 <th className="income-table-actions" scope="col">
                   <span className="visually-hidden">Acciones</span>
@@ -80,55 +120,89 @@ export function PresupuestoView({
               </tr>
             </thead>
             <tbody>
-              {plan.categories.map((c) => (
-                <tr key={c.id}>
-                  <td className="income-table-concept">
-                    <input
-                      type="text"
-                      className="income-concept-input"
-                      value={c.name}
-                      onChange={(e) => updateName(c.id, e.target.value)}
-                      aria-label="Nombre de categoría"
-                    />
-                  </td>
-                  <td className="income-table-amount">
-                    <MoneyInput
-                      className="compact table-money"
-                      value={c.limit}
-                      onChange={(n) => updateLimit(c.id, n)}
-                    />
-                  </td>
-                  <td className="income-table-actions">
-                    <button
-                      type="button"
-                      className="btn ghost danger icon-only"
-                      aria-label={`Borrar ${c.name}`}
-                      onClick={() => tryDelete(c.id, c.name)}
-                      disabled={plan.categories.length <= 1}
+              {lines.map((line, index) => {
+                const prev = index > 0 ? lines[index - 1] : null
+                const showCategory =
+                  !prev || prev.category !== line.category
+                const real = spentMap[line.id] ?? 0
+                const over = line.monthly > 0 && real > line.monthly
+                return (
+                  <tr key={line.id}>
+                    <td
+                      className="income-table-concept budget-group-cell"
+                      data-group={line.group}
                     >
-                      ×
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                      {showCategory ? (
+                        <input
+                          type="text"
+                          className="income-concept-input"
+                          value={line.category}
+                          aria-label="Categoría"
+                          onChange={(e) =>
+                            updateLine(line.id, { category: e.target.value })
+                          }
+                        />
+                      ) : null}
+                    </td>
+                    <td className="income-table-concept">
+                      <input
+                        type="text"
+                        className="income-concept-input"
+                        value={line.detail}
+                        aria-label="Detalle"
+                        onChange={(e) =>
+                          updateLine(line.id, { detail: e.target.value })
+                        }
+                      />
+                    </td>
+                    <td className="income-table-amount">
+                      <MoneyInput
+                        className="compact table-money"
+                        value={line.monthly}
+                        onChange={(monthly) => updateLine(line.id, { monthly })}
+                      />
+                    </td>
+                    <td
+                      className={`income-table-amount budget-real-cell ${over ? 'over' : ''}`}
+                    >
+                      {money(real)}
+                    </td>
+                    <td className="income-table-actions">
+                      <button
+                        type="button"
+                        className="btn ghost danger icon-only"
+                        aria-label={`Borrar ${line.detail}`}
+                        onClick={() => tryDelete(line)}
+                        disabled={lines.length <= 1}
+                      >
+                        ×
+                      </button>
+                    </td>
+                  </tr>
+                )
+              })}
               <tr className="income-table-placeholder-row">
-                <td className="income-table-concept" colSpan={3}>
+                <td colSpan={5}>
                   <button
                     type="button"
                     className="btn ghost income-table-add"
-                    onClick={addCategory}
+                    onClick={addLine}
                   >
-                    + Categoría
+                    + Fila de presupuesto
                   </button>
                 </td>
               </tr>
             </tbody>
             <tfoot>
               <tr>
-                <td>Total</td>
-                <td className="income-table-total-amount" colSpan={2}>
-                  {money(total)}
+                <td colSpan={2}>Total presupuesto</td>
+                <td className="income-table-total-amount">{money(total)}</td>
+                <td className="income-table-total-amount">
+                  {money(
+                    Object.values(spentMap).reduce((s, n) => s + n, 0),
+                  )}
                 </td>
+                <td />
               </tr>
             </tfoot>
           </table>
@@ -136,7 +210,7 @@ export function PresupuestoView({
       </section>
 
       <button type="button" className="btn copy-btn" onClick={onCopyToNextMonth}>
-        Copiar categorías a {nextLabel}
+        Copiar ingresos y presupuesto a {nextLabel}
       </button>
     </div>
   )

@@ -1,5 +1,23 @@
 export type MonthKey = string // YYYY-MM
 
+export type BudgetGroup = 'necesidades' | 'deseos' | 'ahorros' | 'deuda'
+
+export type BudgetLineSeed = {
+  category: string
+  detail: string
+  monthly: number
+  group: BudgetGroup
+}
+
+export interface BudgetLine {
+  id: string
+  category: string
+  detail: string
+  monthly: number
+  group: BudgetGroup
+}
+
+/** @deprecated Solo migración desde versiones anteriores. */
 export interface BudgetCategory {
   id: string
   name: string
@@ -8,10 +26,12 @@ export interface BudgetCategory {
 
 export interface Expense {
   id: string
-  categoryId: string
+  lineId: string
   amount: number
   date: string // ISO date
   note?: string
+  /** @deprecated */
+  categoryId?: string
 }
 
 export interface QuincenaSlot {
@@ -40,8 +60,10 @@ export interface MonthPlan {
   income: number
   incomeBreakdown: MonthIncomeBreakdown
   savingsTarget: number
-  categories: BudgetCategory[]
+  budgetLines: BudgetLine[]
   expenses: Expense[]
+  /** @deprecated */
+  categories?: BudgetCategory[]
 }
 
 export interface CreditCard {

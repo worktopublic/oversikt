@@ -177,7 +177,7 @@ function App() {
             activeMonth={store.state.activeMonth}
             plan={store.activePlan}
             onUpdatePlan={store.updatePlan}
-            onDeleteCategory={store.deleteCategory}
+            onDeleteBudgetLine={store.deleteCategory}
             onCopyToNextMonth={store.copyCategoriesToNextMonth}
           />
         )}

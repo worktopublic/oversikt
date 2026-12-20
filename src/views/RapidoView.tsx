@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
+import { ensureBudgetLines } from '../lib/budget'
 import { money } from '../lib/format'
 import { AccentSelect } from '../components/AccentSelect'
 import { MoneyInput } from '../components/MoneyInput'
@@ -7,7 +8,7 @@ import type { Expense, MonthPlan } from '../types/finance'
 type Props = {
   plan: MonthPlan
   onAddExpense: (p: {
-    categoryId: string
+    lineId: string
     amount: number
     date: string
     note?: string
@@ -15,7 +16,7 @@ type Props = {
   onUpdateExpense: (
     id: string,
     p: {
-      categoryId: string
+      lineId: string
       amount: number
       date: string
       note?: string
@@ -30,24 +31,34 @@ export function RapidoView({
   onUpdateExpense,
   onRemoveExpense,
 }: Props) {
+  const lines = ensureBudgetLines(plan)
+  const lineOptions = useMemo(
+    () =>
+      lines.map((l) => ({
+        value: l.id,
+        label: l.detail === l.category ? l.category : `${l.detail} · ${l.category}`,
+      })),
+    [lines],
+  )
+
   const today = new Date().toISOString().slice(0, 10)
   const [amount, setAmount] = useState(0)
-  const [categoryId, setCategoryId] = useState(plan.categories[0]?.id ?? '')
+  const [selectedLineId, setSelectedLineId] = useState(lines[0]?.id ?? '')
   const [note, setNote] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
 
   const resetForm = () => {
     setAmount(0)
     setNote('')
-    setCategoryId(plan.categories[0]?.id ?? '')
+    setSelectedLineId(lines[0]?.id ?? '')
     setEditingId(null)
   }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (amount <= 0 || !categoryId) return
+    if (amount <= 0 || !selectedLineId) return
     const payload = {
-      categoryId,
+      lineId: selectedLineId,
       amount,
       date: today,
       note: note.trim() || undefined,
@@ -63,17 +74,20 @@ export function RapidoView({
   const startEdit = (expense: Expense) => {
     setEditingId(expense.id)
     setAmount(expense.amount)
-    setCategoryId(expense.categoryId)
+    setSelectedLineId(expense.lineId)
     setNote(expense.note ?? '')
   }
 
   const tryRemove = (expense: Expense) => {
-    const cat = plan.categories.find((c) => c.id === expense.categoryId)
-    const label = cat?.name ?? 'este gasto'
+    const line = lines.find((l) => l.id === expense.lineId)
+    const label = line?.detail ?? 'este gasto'
     if (!window.confirm(`¿Eliminar ${label} por ${money(expense.amount)}?`)) return
     if (editingId === expense.id) resetForm()
     onRemoveExpense(expense.id)
   }
+
+  const lineLabel = (id: string) =>
+    lineOptions.find((o) => o.value === id)?.label ?? '—'
 
   return (
     <div className="view">
@@ -89,14 +103,11 @@ export function RapidoView({
           <MoneyInput value={amount} onChange={setAmount} autoFocus={!editingId} />
         </label>
         <label>
-          Categoría
+          Rubro / detalle
           <AccentSelect
-            value={categoryId}
-            onChange={setCategoryId}
-            options={plan.categories.map((c) => ({
-              value: c.id,
-              label: c.name,
-            }))}
+            value={selectedLineId}
+            onChange={setSelectedLineId}
+            options={lineOptions}
           />
         </label>
         <label>
@@ -128,7 +139,6 @@ export function RapidoView({
               .reverse()
               .slice(0, 12)
               .map((e) => {
-                const cat = plan.categories.find((c) => c.id === e.categoryId)
                 const isEditing = editingId === e.id
                 return (
                   <li
@@ -136,9 +146,7 @@ export function RapidoView({
                     className={`expense-item ${isEditing ? 'expense-item-editing' : ''}`}
                   >
                     <div className="expense-item-text">
-                      <span className="expense-item-cat">
-                        {cat?.name ?? '—'}
-                      </span>
+                      <span className="expense-item-cat">{lineLabel(e.lineId)}</span>
                       {e.note ? (
                         <span className="expense-item-note">{e.note}</span>
                       ) : null}

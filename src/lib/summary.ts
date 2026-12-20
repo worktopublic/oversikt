@@ -1,5 +1,12 @@
-import { expensesInMonth, spentByCategory, totalBudgetLimit } from './defaults'
+import {
+  ensureBudgetLines,
+  monthlyByCategory,
+  spentByCategoryRollup,
+  totalMonthlyBudget,
+} from './budget'
+import { expensesInMonth } from './defaults'
 import { money } from './format'
+import { getTabLabel } from './tabs'
 import { addMonths } from './month'
 import type { FinanceState, MonthPlan } from '../types/finance'
 
@@ -17,30 +24,30 @@ export function activeMsiTotal(state: FinanceState, month: string): number {
 export function computeMonthSummary(state: FinanceState, plan: MonthPlan) {
   const month = state.activeMonth
   const spent = expensesInMonth(plan, month)
-  const planTotal = totalBudgetLimit(plan)
-  const byCat = spentByCategory(plan, month)
+  const planTotal = totalMonthlyBudget(plan)
+  const byCatSpent = spentByCategoryRollup(plan, month)
+  const byCatPlan = monthlyByCategory(plan)
   const cardPay = state.cards.reduce((s, c) => s + c.monthlyPayment, 0)
   const msiNow = activeMsiTotal(state, month)
 
   const pagosFijos = plan.savingsTarget + cardPay + msiNow
 
-  /** Si cumples cada rubro del presupuesto + ahorro + tarjetas + MSI. */
   const disponibleSegunPlan = plan.income - planTotal - pagosFijos
 
-  /** Ingreso menos lo ya salido (gastos registrados + ahorro meta + tarjetas + MSI). */
   const efectivoLibreHoy = plan.income - spent - pagosFijos
 
-  /** Cuánto aún puedes gastar dentro de los topes por categoría. */
-  const restanteEnCategorias = plan.categories.reduce(
-    (s, c) => s + Math.max(0, c.limit - (byCat[c.id] ?? 0)),
-    0,
-  )
+  const lines = ensureBudgetLines(plan)
+  const restanteEnCategorias = Object.keys(byCatPlan).reduce((s, cat) => {
+    const limit = byCatPlan[cat] ?? 0
+    const used = byCatSpent[cat] ?? 0
+    return s + Math.max(0, limit - used)
+  }, 0)
 
-  const chartRows = plan.categories
-    .map((c) => ({
-      name: c.name,
-      spent: byCat[c.id] ?? 0,
-      limit: c.limit,
+  const chartRows = Object.keys({ ...byCatPlan, ...byCatSpent })
+    .map((name) => ({
+      name,
+      spent: byCatSpent[name] ?? 0,
+      limit: byCatPlan[name] ?? 0,
     }))
     .filter((r) => r.spent > 0 || r.limit > 0)
     .sort((a, b) => b.spent - a.spent)
@@ -51,11 +58,12 @@ export function computeMonthSummary(state: FinanceState, plan: MonthPlan) {
   )
 
   const alerts: SummaryAlert[] = []
+  const ahorroTab = getTabLabel('ahorro', state.tabLabels)
 
   if (plan.income <= 0) {
     alerts.push({
       level: 'warn',
-      message: 'Registra tus ingresos del mes en la pestaña Ahorro.',
+      message: `Registra tus ingresos del mes en ${ahorroTab} o Presupuesto.`,
     })
   }
 
@@ -73,17 +81,13 @@ export function computeMonthSummary(state: FinanceState, plan: MonthPlan) {
     })
   }
 
-  for (const c of plan.categories) {
-    const s = byCat[c.id] ?? 0
-    if (c.limit > 0 && s > c.limit) {
+  for (const cat of Object.keys(byCatPlan)) {
+    const used = byCatSpent[cat] ?? 0
+    const limit = byCatPlan[cat] ?? 0
+    if (limit > 0 && used > limit) {
       alerts.push({
         level: 'danger',
-        message: `${c.name}: te pasaste ${money(s - c.limit)} del límite.`,
-      })
-    } else if (c.limit > 0 && s >= c.limit * 0.9 && s <= c.limit) {
-      alerts.push({
-        level: 'warn',
-        message: `${c.name}: usaste el 90% o más del presupuesto.`,
+        message: `Superaste el tope de «${cat}» por ${money(used - limit)}.`,
       })
     }
   }
@@ -91,14 +95,14 @@ export function computeMonthSummary(state: FinanceState, plan: MonthPlan) {
   return {
     spent,
     planTotal,
-    cardPay,
-    msiNow,
-    pagosFijos,
     disponibleSegunPlan,
     efectivoLibreHoy,
     restanteEnCategorias,
     chartRows,
     maxChart,
     alerts,
+    msiNow,
+    cardPay,
+    lines,
   }
 }

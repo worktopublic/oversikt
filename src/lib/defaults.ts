@@ -1,24 +1,23 @@
-import type { MonthKey, MonthPlan, BudgetCategory } from '../types/finance'
-import { CATEGORY_NAMES, categoryId } from './categories'
-import { defaultIncomeBreakdown } from './income'
-
-export function defaultCategories(): BudgetCategory[] {
-  return CATEGORY_NAMES.map((name) => ({
-    id: categoryId(name),
-    name,
-    limit: 0,
-  }))
-}
+import type { MonthKey, MonthPlan } from '../types/finance'
+import {
+  defaultBudgetLines,
+  normalizeMonthPlan,
+  spentByLine,
+  totalMonthlyBudget,
+} from './budget'
+import { defaultIncomeBreakdown, syncPlanIncome } from './income'
 
 export function createEmptyMonth(): MonthPlan {
   const incomeBreakdown = defaultIncomeBreakdown()
-  return {
+  const budgetLines = defaultBudgetLines()
+  const base: MonthPlan = {
     income: 0,
     incomeBreakdown,
     savingsTarget: 0,
-    categories: defaultCategories(),
+    budgetLines,
     expenses: [],
   }
+  return syncPlanIncome(normalizeMonthPlan(base))
 }
 
 export function expensesInMonth(plan: MonthPlan, monthKey: MonthKey): number {
@@ -27,18 +26,12 @@ export function expensesInMonth(plan: MonthPlan, monthKey: MonthKey): number {
     .reduce((s, e) => s + e.amount, 0)
 }
 
-export function spentByCategory(
-  plan: MonthPlan,
-  monthKey: MonthKey,
-): Record<string, number> {
-  const map: Record<string, number> = {}
-  for (const e of plan.expenses) {
-    if (!e.date.startsWith(monthKey)) continue
-    map[e.categoryId] = (map[e.categoryId] ?? 0) + e.amount
-  }
-  return map
+export function spentByCategory(plan: MonthPlan, monthKey: MonthKey) {
+  return spentByLine(plan, monthKey)
 }
 
 export function totalBudgetLimit(plan: MonthPlan): number {
-  return plan.categories.reduce((s, c) => s + c.limit, 0)
+  return totalMonthlyBudget(plan)
 }
+
+export { normalizeMonthPlan }
